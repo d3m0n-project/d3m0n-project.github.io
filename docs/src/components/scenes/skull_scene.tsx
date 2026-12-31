@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { createScene } from "./three/skull_scene";
+import { createSkullScene } from "./three/skull_scene";
 
-export default function ThreeScene() {
+export default function SkullScene() {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => createScene(box.current!), []);
+  useEffect(() => createSkullScene(box.current!), []);
 	return <div ref={box} role="img" aria-label="d3m0n rendered visual" className="skull_visual" />;
 }

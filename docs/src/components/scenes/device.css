@@ -1,0 +1,96 @@
+.d3m0n_c1_visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #17191d;
+}
+
+.d3m0n_c1_visual canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Components panel */
+
+.d3m0n_parts_panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  width: 190px;
+  max-width: calc(100% - 32px);
+
+  padding: 14px;
+
+  background: rgba(20, 22, 27, 0.88);
+  backdrop-filter: blur(14px);
+
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+
+  color: #fff;
+  font-family: inherit;
+
+  z-index: 5;
+}
+
+.d3m0n_parts_title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  color: #858b96;
+
+  margin-bottom: 12px;
+}
+
+.d3m0n_parts_list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.d3m0n_part_button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 9px 10px;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.045);
+
+  color: #e5e7eb;
+
+  font-size: 12px;
+  text-align: left;
+
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.d3m0n_part_button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.d3m0n_part_indicator {
+  color: #8cbdff;
+  font-size: 11px;
+}
+
+.d3m0n_part_button.is-hidden {
+  color: #777e89;
+}
+
+.d3m0n_part_button.is-hidden .d3m0n_part_indicator {
+  color: #555b65;
+}
+
+.d3m0n_part_label {
+  flex: 1;
+}

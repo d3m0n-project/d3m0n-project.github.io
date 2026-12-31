@@ -12,7 +12,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const maxScrollAnimRotation = THREE.MathUtils.degToRad(30);
 const initialRotationY = Math.PI;
 
-export function createScene(el: HTMLElement) {
+export function createSkullScene(el: HTMLElement) {
   let disposed = false;
   let pmremDisposed = false;
 
@@ -127,17 +127,11 @@ export function createScene(el: HTMLElement) {
 
   // Scroll progress
   const updateScrollRotation = () => {
-    const scrollableHeight =
-      document.documentElement.scrollHeight - window.innerHeight;
-
-    const progress =
-      scrollableHeight > 0
-        ? THREE.MathUtils.clamp(
-            window.scrollY / scrollableHeight,
-            0,
-            1
-          )
-        : 0;
+    const progress = THREE.MathUtils.clamp(
+      window.scrollY / window.innerHeight,
+      0,
+      1
+    );
 
     targetRotation =
       initialRotationY - progress * maxScrollAnimRotation;

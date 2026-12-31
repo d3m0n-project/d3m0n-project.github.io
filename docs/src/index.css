@@ -1,175 +1,196 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./components/scenes/device.css";
 
 :root {
-  /* config values */
-  --header-height: 64px;
-  --header-margin: 60px;
+	/* config values */
+	--header-height: 64px;
+	--header-margin: 60px;
 
-  --hero-width: calc(100% - 2 * var(--header-margin));
-  --max-hero-width: 1540px;
-  --hero-text-max-size: 200px;
+	--hero-width: calc(100% - 2 * var(--header-margin));
+	--max-hero-width: 1540px;
+	--hero-text-max-size: 200px;
 
-  @media (max-width: 750px) {
-  	--header-margin: 40px;
-  }
+	--max-skull-width: 1000px;
+
+	@media (max-width: 750px) {
+		--header-margin: 40px;
+	}
 
 
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Inter', Inter, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+	--sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+	--heading: system-ui, 'Inter', Inter, sans-serif;
+	--mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	font: 18px/145% var(--sans);
+	letter-spacing: 0.18px;
+	color-scheme: light dark;
+	color: var(--text);
+	background: var(--bg);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+	@media (max-width: 1024px) {
+		font-size: 16px;
+	}
 }
 
 
 body {
-  margin: 0;
+	margin: 0;
 }
 
 #root {
-  align-items: center;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+	align-items: center;
+	max-width: 100%;
+	margin: 0 auto;
+	text-align: center;
+	min-height: 100svh;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
 }
 
 h1,
 h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+	font-family: var(--heading);
+	font-weight: 500;
+	color: var(--text-h);
 }
 
 h1 {
-  font-size: 48px;
-  margin: 32px 0;
+	font-size: 48px;
+	margin: 32px 0;
 }
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+	font-size: 24px;
+	line-height: 118%;
+	letter-spacing: -0.24px;
+	margin: 0 0 8px;
+	@media (max-width: 1024px) {
+		font-size: 20px;
+	}
 }
 p {
-  margin: 0;
+	margin: 0;
 }
 
 
 code,
 .counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+	font-family: var(--mono);
+	display: inline-flex;
+	border-radius: 4px;
+	color: var(--text-h);
 }
 
 code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+	font-size: 15px;
+	line-height: 135%;
+	padding: 4px 8px;
+	background: var(--code-bg);
+}
+
+.main-container {
+	width: var(--hero-width);
+	max-width: var(--max-hero-width);
 }
 
 .hero-container {
-  width: var(--hero-width);
-  max-width: var(--max-hero-width);
-  align-content: center;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-  align-items: center;
-  margin: 0px var(--header-margin);
-  height: calc(100vh - var(--header-height) - var(--header-margin));
-  container-type: inline-size;
+	align-content: center;
+	display: flex;
+	flex-direction: column;
+	text-align: center;
+	align-items: center;
+	height: calc(100vh - var(--header-height) - var(--header-margin));
+	container-type: inline-size;
 
-  .skull_visual {
-    width: calc(67% * var(--hero-width));
-    aspect-ratio: 1 / 1.31; /* ratio of original static skull visual image */
-    max-width: 1000px;
-    position: absolute;
-    bottom: 0px;
-    transform: translateY(30%);
+	--skull-width: min(100%, var(--max-skull-width));
+	.skull_visual {
+		width: var(--skull-width);
+		aspect-ratio: 1 / 1.31; /* ratio of original static skull visual image */
+		max-width: var(--max-skull-width);
+		position: absolute;
+		bottom: 0px;
+		transform: translateY(30%);
+		--skull_visual_margin_bottom: calc(30%);
 
-    canvas {
-    	min-width: 100%;
-     	max-width: 100%;
-    }
+		canvas {
+			min-width: 100%;
+		 	max-width: 100%;
+		}
 
-    @media (max-width: 1200px) {
-    	width: 100%;
-    }
-  }
+		@media (max-width: 1200px) {
+			width: 100%;
+		}
+	}
 
-  h1 {
-  	width: 100%;
- 	height: 100%;
- 	font-size: min(calc(100cqw / 3), var(--hero-text-max-size));
-    line-height: 1;
-    text-align: start;
-    align-content: center;
-    color: #fff;
-  }
+	h1 {
+		width: 100%;
+	 	height: 100%;
+	 	font-size: min(calc(100cqw / 3), var(--hero-text-max-size));
+		line-height: 1;
+		text-align: start;
+		align-content: center;
+		color: #fff;
+	}
 }
 
+.sub-hero-container {
+	height: calc(67cqw * 1.31 * 0.3);
+}
+
+.skull-side-text {
+	--skull-width: min(var(--max-skull-width), 100%);
+	width: 100%;
+	h1 {
+		max-width: calc((100% - 0.9 * var(--skull-width)) / 2);
+	}
+	line-height: 1;
+}
+
+
 .header {
-  z-index: 9;
-  width: var(--hero-width);
-  max-width: var(--max-hero-width);
-  height: var(--header-height);
-  margin: var(--header-margin) var(--header-margin) 0;
+	z-index: 9;
+	width: var(--hero-width);
+	max-width: var(--max-hero-width);
+	height: var(--header-height);
+	margin: var(--header-margin) var(--header-margin) 0;
 
-  .theme-icon {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--header-height);
-    height: var(--header-height);
+	.theme-icon {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--header-height);
+		height: var(--header-height);
 
-    svg {
-      position: absolute;
-      width: var(--header-height);
-      height: var(--header-height);
-      color: var(--text-h);
+		svg {
+			position: absolute;
+			width: var(--header-height);
+			height: var(--header-height);
+			color: var(--text-h);
 
-      transition:
-        transform 400ms ease,
-        opacity 300ms ease;
-    }
+			transition:
+				transform 400ms ease,
+				opacity 300ms ease;
+		}
 
-    .icon-visible {
-      opacity: 1;
-      transform: rotate(0deg) scale(1);
-    }
+		.icon-visible {
+			opacity: 1;
+			transform: rotate(0deg) scale(1);
+		}
 
-    .icon-hidden {
-      opacity: 0;
-      transform: rotate(0deg) scale(0.8);
-    }
+		.icon-hidden {
+			opacity: 0;
+			transform: rotate(0deg) scale(0.8);
+		}
 
-    &:hover svg {
-      transform: rotate(30deg) scale(1.05);
-    }
-  }
+		&:hover svg {
+			transform: rotate(30deg) scale(1.05);
+		}
+	}
 }
