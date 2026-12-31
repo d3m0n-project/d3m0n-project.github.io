@@ -8,9 +8,17 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
+// Scroll animation
+const maxScrollAnimRotation = THREE.MathUtils.degToRad(30);
+const initialRotationY = Math.PI;
+
 export function createScene(el: HTMLElement) {
   let disposed = false;
   let pmremDisposed = false;
+
+  let skull: THREE.Group | null = null;
+  let targetRotation = initialRotationY;
+  let animationFrameId = 0;
 
   // Renderer
   const renderer = new THREE.WebGLRenderer({
@@ -24,6 +32,10 @@ export function createScene(el: HTMLElement) {
   renderer.toneMappingExposure = 1.15;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
+
   el.append(renderer.domElement);
 
   // Scene
@@ -33,8 +45,6 @@ export function createScene(el: HTMLElement) {
   camera.position.set(0, 0, 4);
 
   // Lighting
-  // Keep direct lighting subtle.
-  // Most of the appearance should come from environment reflections.
   const sun = new THREE.DirectionalLight("#ffffff", 0.5);
   sun.position.set(2, 3, 4);
 
@@ -61,17 +71,15 @@ export function createScene(el: HTMLElement) {
   };
 
   // Procedural studio fallback
-  // Provides reflections even before the HDRI finishes loading.
   const room = new RoomEnvironment();
 
   fallbackTarget = pmrem.fromScene(room, 0.04);
-
   scene.environment = fallbackTarget.texture;
   scene.environmentIntensity = 1.7;
 
   room.dispose();
 
-  // Load high-quality studio HDRI
+  // HDR environment
   const hdrLoader = new RGBELoader();
 
   hdrLoader.load(
@@ -82,31 +90,22 @@ export function createScene(el: HTMLElement) {
         return;
       }
 
-      // Generate prefiltered environment reflections
       const newTarget = pmrem.fromEquirectangular(hdr);
-
       hdr.dispose();
 
-      // Replace fallback environment
       fallbackTarget?.dispose();
       fallbackTarget = null;
 
       envTarget = newTarget;
-
       scene.environment = envTarget.texture;
       scene.environmentIntensity = 2;
 
       disposePMREM();
-
-      draw();
     },
     undefined,
     (error) => {
       if (!disposed) {
-        console.error(
-          "Failed to load studio HDRI:",
-          error
-        );
+        console.error("Failed to load studio HDRI:", error);
       }
     }
   );
@@ -114,25 +113,65 @@ export function createScene(el: HTMLElement) {
   // Post-processing
   const composer = new EffectComposer(renderer);
 
-  composer.addPass(
-    new RenderPass(scene, camera)
-  );
+  composer.addPass(new RenderPass(scene, camera));
 
-  // Subtle highlight bloom
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(1, 1),
-    0.012, // Strength
-    0.15, // Radius
-    0.7  // Threshold
+    0.012,
+    0.15,
+    0.7
   );
 
   composer.addPass(bloomPass);
-
   composer.addPass(new OutputPass());
 
-  // Skull model
-  let skull: THREE.Group | null = null;
+  // Scroll progress
+  const updateScrollRotation = () => {
+    const scrollableHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
 
+    const progress =
+      scrollableHeight > 0
+        ? THREE.MathUtils.clamp(
+            window.scrollY / scrollableHeight,
+            0,
+            1
+          )
+        : 0;
+
+    targetRotation =
+      initialRotationY - progress * maxScrollAnimRotation;
+  };
+
+  window.addEventListener("scroll", updateScrollRotation, {
+    passive: true,
+  });
+
+  updateScrollRotation();
+
+  // Render loop
+  const animate = () => {
+    if (disposed) return;
+
+    animationFrameId = requestAnimationFrame(animate);
+
+    if (skull) {
+      // Smoothly interpolate towards scroll target
+      skull.rotation.y +=
+        (targetRotation - skull.rotation.y) * 0.08;
+
+      // Avoid unnecessary floating-point drift
+      if (Math.abs(targetRotation - skull.rotation.y) < 0.00001) {
+        skull.rotation.y = targetRotation;
+      }
+    }
+
+    composer.render();
+  };
+
+  animate();
+
+  // Load skull
   const loader = new GLTFLoader();
 
   loader.load(
@@ -156,16 +195,16 @@ export function createScene(el: HTMLElement) {
 
       skull = gltf.scene;
 
-      // Face the camera
-      skull.rotation.set(0, Math.PI, 0);
+      // Initial orientation
+      skull.rotation.set(0, initialRotationY, 0);
 
-      // Center the model
+      // Center model
       const bounds = new THREE.Box3().setFromObject(skull);
       const center = bounds.getCenter(new THREE.Vector3());
 
       skull.position.sub(center);
 
-      // Scale to fit
+      // Scale model
       const size = bounds.getSize(new THREE.Vector3());
       const maxDimension = Math.max(size.x, size.y, size.z);
 
@@ -173,7 +212,7 @@ export function createScene(el: HTMLElement) {
         skull.scale.setScalar(2.5 / maxDimension);
       }
 
-      // Liquid mercury / polished chrome
+      // Chrome / liquid mercury material
       skull.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;
 
@@ -183,26 +222,15 @@ export function createScene(el: HTMLElement) {
 
         materials.forEach((material) => {
           if (material instanceof THREE.MeshStandardMaterial) {
-
-            // Silver metallic base
             material.color.set("#696969");
-
-            // Full metallic reflection
             material.metalness = 1.0;
-
-            // Slightly softened mirror reflections
             material.roughness = 0.0;
-
-            // Environment reflection intensity
             material.envMapIntensity = 3.0;
 
-            // Physical clearcoat
             if (material instanceof THREE.MeshPhysicalMaterial) {
-            	material.reflectivity = 1.0;
-							material.clearcoat = 1.0;
+              material.clearcoat = 1.0;
               material.clearcoatRoughness = 0.0;
-						}
-
+            }
 
             material.needsUpdate = true;
           }
@@ -210,26 +238,14 @@ export function createScene(el: HTMLElement) {
       });
 
       scene.add(skull);
-
-      draw();
     },
     undefined,
     (error) => {
       if (!disposed) {
-        console.error(
-          "Failed to load chrome_skull.glb:",
-          error
-        );
+        console.error("Failed to load chrome_skull.glb:", error);
       }
     }
   );
-
-  // Render
-  const draw = () => {
-    if (disposed) return;
-
-    composer.render();
-  };
 
   // Resize
   const resize = new ResizeObserver(() => {
@@ -243,29 +259,25 @@ export function createScene(el: HTMLElement) {
 
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-
-    draw();
   });
 
   resize.observe(el);
 
-  // Initial size
-	if (el.clientWidth && el.clientHeight) {
-		// Make canvas fill its parent container
-		renderer.domElement.style.width = "100%";
-		renderer.domElement.style.height = "100%";
-		renderer.domElement.style.display = "block";
+  if (el.clientWidth && el.clientHeight) {
+    renderer.setSize(el.clientWidth, el.clientHeight, false);
     composer.setSize(el.clientWidth, el.clientHeight);
 
     camera.aspect = el.clientWidth / el.clientHeight;
     camera.updateProjectionMatrix();
-
-    draw();
   }
 
   // Cleanup
   return () => {
     disposed = true;
+
+    cancelAnimationFrame(animationFrameId);
+
+    window.removeEventListener("scroll", updateScrollRotation);
 
     resize.disconnect();
 
