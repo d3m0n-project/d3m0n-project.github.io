@@ -29,11 +29,8 @@ export function createScene(el: HTMLElement) {
   // Scene
   const scene = new THREE.Scene();
 
-  // Dark studio background
-  scene.background = new THREE.Color("#202024");
-
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 5);
+  camera.position.set(0, 0, 4);
 
   // Lighting
   // Keep direct lighting subtle.
@@ -97,7 +94,7 @@ export function createScene(el: HTMLElement) {
       envTarget = newTarget;
 
       scene.environment = envTarget.texture;
-      scene.environmentIntensity = 1.7;
+      scene.environmentIntensity = 2;
 
       disposePMREM();
 
@@ -241,7 +238,7 @@ export function createScene(el: HTMLElement) {
 
     if (!width || !height || disposed) return;
 
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     composer.setSize(width, height);
 
     camera.aspect = width / height;
@@ -253,8 +250,11 @@ export function createScene(el: HTMLElement) {
   resize.observe(el);
 
   // Initial size
-  if (el.clientWidth && el.clientHeight) {
-    renderer.setSize(el.clientWidth, el.clientHeight);
+	if (el.clientWidth && el.clientHeight) {
+		// Make canvas fill its parent container
+		renderer.domElement.style.width = "100%";
+		renderer.domElement.style.height = "100%";
+		renderer.domElement.style.display = "block";
     composer.setSize(el.clientWidth, el.clientHeight);
 
     camera.aspect = el.clientWidth / el.clientHeight;

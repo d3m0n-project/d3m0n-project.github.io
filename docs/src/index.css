@@ -111,6 +111,11 @@ code {
     bottom: 0px;
     transform: translateY(30%);
 
+    canvas {
+    	min-width: 100%;
+     	max-width: 100%;
+    }
+
     @media (max-width: 1200px) {
     	width: 100%;
     }
